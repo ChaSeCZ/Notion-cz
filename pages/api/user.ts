@@ -17,8 +17,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
 
     // Retrieve data from your database
     res.status(200).json({ userId })
-  } catch (error) {
-    console.error(error)
+  } catch {
     res.status(500).json({ error: 'Internal Server Error' })
   }
 }

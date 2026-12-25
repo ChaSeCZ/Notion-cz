@@ -1,3 +1,14 @@
+# Notion-cz 本地开发与安全检查
+
+这是公开的个人博客项目。保留上游许可和署名。请使用模拟数据进行测试。
+
+1. 使用 Node.js 20 或更高版本。在项目根目录按 [.env.example](.env.example) 设置本地 `.env.local`，权限建议为 `0600`。保留已有文件，勿覆盖。开发使用测试数据源，生产由 Vercel 管理。构建及启动需要 `NOTION_PAGE_ID`，支持原有多站点格式。
+2. 仅将公开配置放进 `NEXT_PUBLIC_*` 和 Notion CONFIG。服务端密钥按需注入，禁止出现在浏览器、示例、日志、Git、构建上下文或 OAuth 跳转参数中。Gitalk 和 Webmention 不再从浏览器配置读取私密凭据，启用需鉴权的能力前先验证服务端方案。
+3. 运行 `node scripts/check-secrets.cjs --working` 检查当前源码与未忽略的新文件，运行 `node --test scripts/security.test.cjs` 做离线回归。暂存后用 `npm run security:staged` 检查实际待提交内容，用 `npm run security:tracked` 检查完整索引。
+4. 先检查 `git config --show-origin --get core.hooksPath` 及现有钩子。在无其他工作树、无自定义钩子的独立克隆中可执行 `git config --local core.hooksPath .githooks`。共享仓库仅按工作树单独启用或串联已有检查，避免覆盖其他人的设置。运行 `git hook run pre-commit` 验证。不要在链接工作树运行旧版 `setup-hooks` 或 `remove-hooks`。
+
+更多要求见 [AGENTS.md](AGENTS.md)。下列为上游教程，外部链接及一键部署入口不代表本站发布流程。
+
 # 帮助教程
 
 访问帮助：[NotionNext帮助手册](https://docs.tangly1024.com/)

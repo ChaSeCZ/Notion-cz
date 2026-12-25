@@ -10,11 +10,10 @@ export default async function handler(req, res) {
     const { email, firstName, lastName } = req.body
     try {
       const response = await subscribeToMailchimpApi({ email, first_name: firstName, last_name: lastName })
-      const data = await response.json()
-      console.log('data', data)
+      if (!response.ok) throw new Error('Subscription failed')
       res.status(200).json({ status: 'success', message: 'Subscription successful!' })
-    } catch (error) {
-      res.status(400).json({ status: 'error', message: 'Subscription failed!', error })
+    } catch {
+      res.status(400).json({ status: 'error', message: 'Subscription failed!' })
     }
   } else {
     res.status(405).json({ status: 'error', message: 'Method not allowed' })

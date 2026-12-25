@@ -2,6 +2,10 @@ const { THEME } = require('./blog.config')
 const fs = require('node:fs')
 const path = require('node:path')
 const BLOG = require('./blog.config')
+
+if (process.env.NODE_ENV !== 'test' && !BLOG.NOTION_PAGE_ID.trim()) {
+  throw new Error('Set NOTION_PAGE_ID in the environment or .env.local')
+}
 const { extractLangPrefix } = require('./lib/utils/pageId')
 const { isExport } = require('./lib/utils/buildMode')
 
@@ -86,6 +90,7 @@ function getOutput() {
   return undefined
 }
 
+let compiledVersion
 const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true
@@ -272,7 +277,15 @@ const nextConfig = {
         //   }
       ]
     },
-  webpack: (config, { dev, isServer }) => {
+  webpack: (config, { dev, isServer, webpack }) => {
+    if (isServer && !dev && !isExport()) {
+      if (compiledVersion === undefined) {
+        compiledVersion = require('./lib/server/build-version.cjs').buildVersion(process.env)
+      }
+      config.plugins.push(new webpack.DefinePlugin({
+        __NOTION_CZ_BUILD__: JSON.stringify(compiledVersion)
+      }))
+    }
     // 动态主题：添加 resolve.alias 配置，将动态路径映射到实际路径
     config.resolve.alias['@'] = path.resolve(__dirname)
 
@@ -286,7 +299,8 @@ const nextConfig = {
     )
 
     // 性能优化配置
-    if (!dev) {
+    // Keep Next.js server and Edge runtimes in separate chunk graphs.
+    if (!dev && !isServer) {
       // 生产环境优化
       config.optimization = {
         ...config.optimization,
