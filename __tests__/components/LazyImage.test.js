@@ -1,5 +1,9 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import LazyImage from '@/components/LazyImage'
+
+jest.mock('@/lib/config', () => ({
+  siteConfig: (key, fallback) => key === 'IMG_LAZY_LOAD_PLACEHOLDER' ? '/placeholder.png' : fallback
+}))
 
 // Mock IntersectionObserver
 const mockIntersectionObserver = jest.fn()
@@ -87,19 +91,20 @@ describe('LazyImage Component', () => {
     expect(mockIntersectionObserver).not.toHaveBeenCalled()
   })
 
-  it('handles load event', async () => {
+  it('reports load only when the original image finishes loading', () => {
     const handleLoad = jest.fn()
+    const preload = {}
+    jest.spyOn(window, 'Image').mockImplementation(() => preload)
     render(<LazyImage {...defaultProps} onLoad={handleLoad} />)
-    
     const image = screen.getByAltText('Test image')
-    
-    // Simulate image load
-    Object.defineProperty(image, 'complete', { value: true })
     image.dispatchEvent(new Event('load'))
-    
-    await waitFor(() => {
-      expect(handleLoad).toHaveBeenCalled()
-    })
+    expect(handleLoad).not.toHaveBeenCalled()
+    const intersect = mockIntersectionObserver.mock.calls[0][0]
+    act(() => intersect([{ isIntersecting: true, target: image }]))
+    expect(preload.src).toBe(defaultProps.src)
+    act(() => preload.onload())
+    expect(handleLoad).toHaveBeenCalledTimes(1)
+    expect(image).toHaveAttribute('src', defaultProps.src)
   })
 
   it('handles error gracefully', () => {
@@ -121,11 +126,9 @@ describe('LazyImage Component', () => {
     expect(image).toHaveAttribute('decoding', 'async')
   })
 
-  it('handles missing src gracefully', () => {
+  it('omits the image when there is no source', () => {
     render(<LazyImage alt="Test image" />)
-    
-    const image = screen.getByAltText('Test image')
-    expect(image).toBeInTheDocument()
+    expect(screen.queryByRole('img')).not.toBeInTheDocument()
   })
 
   it('applies custom styles', () => {

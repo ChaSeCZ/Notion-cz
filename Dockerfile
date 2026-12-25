@@ -1,26 +1,27 @@
-ARG NOTION_PAGE_ID
-ARG NEXT_PUBLIC_THEME
-
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 
 # 1. Install dependencies only when needed
 FROM base AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
-COPY package.json ./
-RUN yarn install --frozen-lockfile
+COPY package.json yarn.lock ./
+COPY patches/ ./patches/
+# Use the upstream registry in CI without changing versions or integrity hashes.
+RUN sed -i -e 's|https://registry.npmmirror.com/|https://registry.npmjs.org/|g' \
+    -e 's|https://mirrors.cloud.tencent.com/npm/|https://registry.npmjs.org/|g' yarn.lock \
+    && yarn install --frozen-lockfile --non-interactive
 
 # 2. Rebuild the source code only when needed
 FROM base AS builder
-ARG NOTION_PAGE_ID
 ENV NEXT_BUILD_STANDALONE=true
 
 WORKDIR /app
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN yarn build
+# Compile without a site or credentials. Render pages on demand in the container.
+RUN yarn type-check && yarn build --experimental-build-mode compile
 
 # 3. Production image, copy all the files and run next
 FROM base AS runner
@@ -45,4 +46,4 @@ EXPOSE 3000
 # Uncomment the following line in case you want to disable telemetry.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
-CMD ["node", "server.js"]
+CMD ["sh", "-c", ": \"${NOTION_PAGE_ID:?Set NOTION_PAGE_ID at runtime}\" && exec node server.js"]

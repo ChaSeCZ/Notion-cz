@@ -63,11 +63,9 @@ async function postNotion(
 
   try {
     const response = await axios.post(url, payload, { headers })
-    return response
-  } catch (error) {
-    console.error('写入Notion异常', error)
-    const errorMessage = error instanceof Error ? error.message : String(error)
-    throw new Error(`Error posting to Notion: ${errorMessage}`)
+    return { status: response.status, data: response.data }
+  } catch {
+    throw new Error('Error posting to Notion')
   }
 }
 
@@ -81,10 +79,8 @@ interface NotionResponse {
 function responseResult(response: NotionResponse): void {
   if (response.status === 200) {
     console.log('成功...')
-    console.log(response.data)
   } else {
     console.log('失败...')
-    console.log(response.data)
   }
 }
 
@@ -95,7 +91,6 @@ interface UserProperties {
   name: string
   mail: string
   lastLoginTime: string
-  token: string
 }
 
 // 准备属性字段
@@ -104,8 +99,7 @@ function notionProperty(
   avatar: string,
   name: string,
   mail: string,
-  lastLoginTime: string,
-  token: string
+  lastLoginTime: string
 ): Record<string, unknown> {
   return {
     id: {
@@ -145,17 +139,6 @@ function notionProperty(
       date: {
         start: lastLoginTime
       }
-    },
-    token: {
-      rich_text: [
-        {
-          type: 'text',
-          text: {
-            content: token,
-            link: null
-          }
-        }
-      ]
     }
   }
 }

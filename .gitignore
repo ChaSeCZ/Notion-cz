@@ -17,25 +17,13 @@
 
 # misc
 .DS_Store
-*.pem
 
 # debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env
-
-# vercel
-.vercel
-
 # dev
-/data.json
 /pnpm-lock.yaml
 .idea
 .vscode
@@ -51,4 +39,45 @@ yarn-error.log*
 package-lock.json
 # yarn.lock
 
+# Local credentials, authorization state and generated private data
+.env*
+!.env.example
+.envrc
+.*-oauth/
+*-oauth/
+.oauth/
+.vercel/
+.netrc
+.npmrc.local
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+*.secrets.*
+secrets/
+private/
+*.log
+*.log.*
+logs/
+.cache/
+.turbo/
+*.tsbuildinfo
 .notion-api-lock
+/data.json
+/*context_input.json
+*.sqlite*
+*.db
+*.sql
+*.sql.gz
+*.bak
+*.dump
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar

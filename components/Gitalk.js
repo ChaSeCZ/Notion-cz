@@ -11,7 +11,6 @@ const Gitalk = ({ frontMatter }) => {
   const gitalkCSSCDN = siteConfig('COMMENT_GITALK_CSS_CDN_URL')
   const gitalkJSCDN = siteConfig('COMMENT_GITALK_JS_CDN_URL')
   const clientId = siteConfig('COMMENT_GITALK_CLIENT_ID')
-  const clientSecret = siteConfig('COMMENT_GITALK_CLIENT_SECRET')
   const repo = siteConfig('COMMENT_GITALK_REPO')
   const owner = siteConfig('COMMENT_GITALK_OWNER')
   const admin = siteConfig('COMMENT_GITALK_ADMIN').split(',')
@@ -28,7 +27,6 @@ const Gitalk = ({ frontMatter }) => {
     }
     const gitalk = new Gitalk({
       clientID: clientId,
-      clientSecret: clientSecret,
       repo: repo,
       owner: owner,
       admin: admin,
