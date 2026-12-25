@@ -3,7 +3,10 @@ const fs = require('node:fs')
 const path = require('node:path')
 const BLOG = require('./blog.config')
 
-if (process.env.NODE_ENV !== 'test' && !BLOG.NOTION_PAGE_ID.trim()) {
+// Standalone images defer rendering until the operator supplies a site at startup.
+const compileOnly = process.env.NEXT_BUILD_STANDALONE === 'true' &&
+  process.argv.some((arg, i) => arg === '--experimental-build-mode' && process.argv[i + 1] === 'compile')
+if (!compileOnly && process.env.NODE_ENV !== 'test' && !BLOG.NOTION_PAGE_ID.trim()) {
   throw new Error('Set NOTION_PAGE_ID in the environment or .env.local')
 }
 const { extractLangPrefix } = require('./lib/utils/pageId')
